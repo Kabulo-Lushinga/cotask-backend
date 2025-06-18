@@ -9,6 +9,10 @@ app.use(express.json());
 app.use('/api/auth', authRoutes);
 
 app.get('/health', (_, res) => res.json({ status: 'ok' }));
+app.get('/', (req, res) => {
+  res.send('Welcome to the CoTask API!');
+});
+
 app.get('/test-db', async (_, res) => {
   try {
     const users = await db.User.findAll();
@@ -18,7 +22,6 @@ app.get('/test-db', async (_, res) => {
     res.status(500).json({ success: false, error: error.message || 'Unknown DB error' });
   }
 });
-
 
 // Sync DB before starting the server
 db.sequelize.sync()

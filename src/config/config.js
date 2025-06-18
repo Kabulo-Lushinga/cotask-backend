@@ -10,10 +10,10 @@ export default {
     host: process.env.DB_HOST,
     dialect: 'mysql',
   },
-  jwt: {
-    secret: process.env.JWT_SECRET,
-    expiresIn: process.env.JWT_EXPIRATION,
-  }
+jwt: {
+  secret: process.env.JWT_SECRET,
+  expiresIn: process.env.JWT_EXPIRATION || '1h',
+}
 };
 
 
