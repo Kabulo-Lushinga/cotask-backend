@@ -1,12 +1,5 @@
-import { DataTypes } from 'sequelize';
-
-const userModel = (sequelize) => {
-  return sequelize.define('User', {
-    id: {
-      type: DataTypes.INTEGER,
-      primaryKey: true,
-      autoIncrement: true,
-    },
+export default (sequelize, DataTypes) => {
+  const User = sequelize.define('User', {
     email: {
       type: DataTypes.STRING,
       unique: true,
@@ -18,10 +11,10 @@ const userModel = (sequelize) => {
       allowNull: false,
     },
     role: {
-      type: DataTypes.ENUM('employee', 'supervisor', 'admin'),
+      type: DataTypes.ENUM('employee', 'admin'),
       defaultValue: 'employee',
-    },
+    }
   });
-};
 
-export default userModel;
+  return User;
+};

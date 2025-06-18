@@ -15,3 +15,5 @@ export default {
     expiresIn: process.env.JWT_EXPIRATION,
   }
 };
+
+

@@ -1,21 +1,13 @@
-import { Sequelize } from 'sequelize';
-import config from '../config/config.js';
-import userModel from './userModel.js';
+import Sequelize from 'sequelize';
+import sequelize from '../config/db.js';
+import UserModel from './userModel.js';
 
-const sequelize = new Sequelize(
-  config.db.database,
-  config.db.username,
-  config.db.password,
-  {
-    host: config.db.host,
-    dialect: config.db.dialect,
-    logging: false,
-  }
-);
+const User = UserModel(sequelize, Sequelize.DataTypes);
 
-const db = {};
-db.Sequelize = Sequelize;
-db.sequelize = sequelize;
-db.User = userModel(sequelize);
+const db = {
+  sequelize,
+  Sequelize,
+  User,
+};
 
 export default db;
