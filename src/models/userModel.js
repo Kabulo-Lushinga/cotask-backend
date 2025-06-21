@@ -11,8 +11,9 @@ export default (sequelize, DataTypes) => {
       allowNull: false,
     },
     role: {
-      type: DataTypes.ENUM('employee', 'admin'),
+    type: DataTypes.ENUM('admin', 'employee', 'supervisor'),
       defaultValue: 'employee',
+      allowNull: false,
     }
   });
 

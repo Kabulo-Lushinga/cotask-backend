@@ -1,4 +1,5 @@
-import { verifyToken } from '../utils/jwtUtil.js';
+import jwt from 'jsonwebtoken';
+import config from '../config/config.js';
 
 export const authenticate = (req, res, next) => {
   const authHeader = req.headers.authorization;
@@ -10,8 +11,8 @@ export const authenticate = (req, res, next) => {
   const token = authHeader.split(' ')[1];
 
   try {
-    const user = verifyToken(token);
-    req.user = user;
+    const decoded = jwt.verify(token, config.jwt.secret);
+    req.user = decoded; // contains id, email, role
     next();
   } catch (error) {
     res.status(403).json({ error: 'Invalid or expired token' });
