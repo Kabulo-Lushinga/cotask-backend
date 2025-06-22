@@ -1,27 +1,40 @@
 export default (sequelize, DataTypes) => {
-  const Task = sequelize.define('Task', {
-    title: {
-      type: DataTypes.STRING,
-      allowNull: false,
+  const Task = sequelize.define(
+    'Task',
+    {
+      title: {
+        type: DataTypes.STRING,
+        allowNull: false,
+      },
+      description: {
+        type: DataTypes.TEXT,
+        allowNull: true,
+      },
+      status: {
+        type: DataTypes.ENUM('pending', 'in_progress', 'completed'),
+        defaultValue: 'pending',
+        allowNull: false,
+      },
+      assigned_to: {
+        type: DataTypes.INTEGER,
+        allowNull: false,
+      },
+      due_date: {
+        type: DataTypes.DATE,
+        allowNull: true,
+      },
     },
-    description: DataTypes.TEXT,
-    status: {
-      type: DataTypes.ENUM('pending', 'in-progress', 'completed'),
-      defaultValue: 'pending',
-    },
-    due_date: DataTypes.DATE,
-    assigned_to: {
-      type: DataTypes.INTEGER,
-      allowNull: false,
+    {
+      paranoid: true,      // ✅ soft delete enabled
+      timestamps: true,    // ✅ includes createdAt and updatedAt
+      tableName: 'Tasks',  // optional
     }
-  });
+  );
 
-//   Task.associate = (models) => {
-//     Task.belongsTo(models.User, { foreignKey: 'assigned_to' });
-//     Task.hasMany(models.Comment, { foreignKey: 'task_id' });
-//   };
+  Task.associate = (models) => {
+    Task.belongsTo(models.User, { foreignKey: 'assigned_to' });
+    Task.hasMany(models.Comment, { foreignKey: 'taskId' });
+  };
 
   return Task;
 };
-// This code defines a Task model for a task management system using Sequelize ORM.
-// The Task model includes fields for title, description, status, due date, and the user to whom the task is assigned.

@@ -4,7 +4,8 @@ import adminRoutes from './routes/privateRoutes/adminRoutes.js';
 import employeeRoutes from './routes/privateRoutes/employeeRoutes.js';
 import supervisorRoutes from './routes/privateRoutes/supervisorRoutes.js';
 import db from './models/index.js';
-
+import { syncDatabase } from './config/db.js';
+// Initialize the database connection
 const app = express();
 
 app.use(express.json());
@@ -15,6 +16,10 @@ app.use('/api/auth', authRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/employee', employeeRoutes);
 app.use('/api/supervisor', supervisorRoutes);
+
+// Sync the DB before any routes are used
+await syncDatabase(); //this ensures tables are updated before usage
+
 
 app.get('/health', (_, res) => res.json({ status: 'ok' }));
 app.get('/', (_, res) => {

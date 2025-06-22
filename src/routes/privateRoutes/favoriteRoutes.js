@@ -15,4 +15,3 @@ router.get('/collection/:collectionId', getFavoritesByCollection);
 
 export default router;
 // src/routes/privateRoutes/favoriteRoutes.js
-// src/routes/privateRoutes/favoriteRoutes.js

@@ -18,9 +18,9 @@ export default (sequelize, DataTypes) => {
     }
   });
 
-//   Notification.associate = (models) => {
-//     Notification.belongsTo(models.User, { foreignKey: 'toUserId' });
-//   };
+  Notification.associate = (models) => {
+    Notification.belongsTo(models.User, { foreignKey: 'toUserId' });
+  };
 
   return Notification;
 };

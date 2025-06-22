@@ -1,4 +1,3 @@
-// src/config/db.js
 import { Sequelize } from 'sequelize';
 import config from './config.js';
 
@@ -12,5 +11,15 @@ const sequelize = new Sequelize(
     logging: false,
   }
 );
+
+// Optional: Sync DB automatically during dev
+export const syncDatabase = async () => {
+  try {
+    await sequelize.sync({ alter: true }); // Use { force: true } only for dev resets
+    console.log('✅ Database synced successfully.');
+  } catch (error) {
+    console.error('❌ Failed to sync database:', error.message);
+  }
+};
 
 export default sequelize;

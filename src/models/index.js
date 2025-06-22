@@ -13,17 +13,17 @@ const Comment = CommentModel(sequelize, Sequelize.DataTypes);
 const Notification = NotificationModel(sequelize, Sequelize.DataTypes);
 
 // Associations
-// User.hasMany(Task, { foreignKey: 'assigned_to' });
-// Task.belongsTo(User, { foreignKey: 'assigned_to' });
+User.hasMany(Task, { foreignKey: 'assigned_to' });
+Task.belongsTo(User, { foreignKey: 'assigned_to' });
 
-// User.hasMany(Comment, { foreignKey: 'user_id' });
-// Comment.belongsTo(User, { foreignKey: 'user_id' });
+User.hasMany(Comment, { foreignKey: 'user_id' });
+Comment.belongsTo(User, { foreignKey: 'user_id' });
 
-// Task.hasMany(Comment, { foreignKey: 'task_id' });
-// Comment.belongsTo(Task, { foreignKey: 'task_id' });
+Task.hasMany(Comment, { foreignKey: 'task_id' });
+Comment.belongsTo(Task, { foreignKey: 'task_id' });
 
-// User.hasMany(Notification, { foreignKey: 'toUserId' });
-// Notification.belongsTo(User, { foreignKey: 'toUserId' });
+User.hasMany(Notification, { foreignKey: 'toUserId' });
+Notification.belongsTo(User, { foreignKey: 'toUserId' });
 
 // Export everything
 const db = {
