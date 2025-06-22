@@ -1,29 +1,54 @@
 import db from "../models/index.js";
 const User = db.Users;
 
-export const create = async (req, res) => {
+export const createUser = async (req, res) => {
   try {
-    const { name, email } = req.body;
-    const newUser = await User.create({ name, email });
+    const { name, email, role_id } = req.body;
+    const newUser = await User.create({ name, email, role_id });
     res.status(201).json(newUser);
   } catch (err) {
     res.status(500).json({ message: err.message });
   }
 };
 
-export const findAll = async (_req, res) => {
+export const getAllEmployees = async (_req, res) => {
   try {
-    const users = await User.findAll();
-    res.status(200).json(users);
+    const employees = await User.findAll({ where: { role_id: 'employee' } });
+    res.status(200).json(employees);
   } catch (err) {
     res.status(500).json({ message: err.message });
   }
 };
-export const findById = async (req, res) => {
+
+export const getEmployeeById = async (req, res) => {
   try {
-    const user = await User.findByPk(req.params.id);
-    if (!user) return res.status(404).json({ message: "User not found" });
-    res.status(200).json(user);
+    const employee = await User.findByPk(req.params.id);
+    if (!employee) return res.status(404).json({ message: 'Employee not found' });
+    res.status(200).json(employee);
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+};
+
+export const updateEmployee = async (req, res) => {
+  try {
+    const employee = await User.findByPk(req.params.id);
+    if (!employee) return res.status(404).json({ message: 'Employee not found' });
+
+    await employee.update(req.body);
+    res.status(200).json({ message: 'Employee updated successfully' });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+};
+
+export const deleteEmployee = async (req, res) => {
+  try {
+    const employee = await User.findByPk(req.params.id);
+    if (!employee) return res.status(404).json({ message: 'Employee not found' });
+
+    await employee.destroy();
+    res.status(200).json({ message: 'Employee deleted successfully' });
   } catch (err) {
     res.status(500).json({ message: err.message });
   }

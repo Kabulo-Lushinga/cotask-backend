@@ -16,6 +16,12 @@ export default (sequelize, DataTypes) => {
       allowNull: false,
     }
   });
+  
+  //   User.associate = (models) => {
+  //   User.hasMany(models.Task, { foreignKey: 'assigned_to' });
+  //   User.hasMany(models.Comment, { foreignKey: 'user_id' });
+  //   User.hasMany(models.Notification, { foreignKey: 'toUserId' });
+  // };
 
   return User;
 };
