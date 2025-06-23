@@ -6,7 +6,7 @@ import employeeRoutes from './routes/privateRoutes/employeeRoutes.js';
 import supervisorRoutes from './routes/privateRoutes/supervisorRoutes.js';
 import db from './models/index.js';
 import { syncDatabase } from './config/db.js';
-import { auditLogger } from './middlewares/auditLogger.js';
+// import { auditLogger } from './middlewares/auditLogger.js';
 
 // src/app.js 
 // Initialize the database connection

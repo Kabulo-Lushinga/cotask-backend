@@ -17,6 +17,15 @@ export default (sequelize, DataTypes) => {
         defaultValue: 'employee',
         allowNull: false,
       },
+      bio: {
+  type: DataTypes.TEXT,
+  allowNull: true,
+},
+phoneNumber: {
+  type: DataTypes.STRING,
+  allowNull: true,
+},
+
       avatarUrl: {
         type: DataTypes.STRING,
         allowNull: true, // Optional for user profile pictures
