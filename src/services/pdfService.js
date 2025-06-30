@@ -14,7 +14,7 @@ export const generateTaskPDF = async (tasks = [], title = 'Task Report') => {
   // Task Table
   tasks.forEach((task, index) => {
     doc
-      .fontSize(12)
+      .fontSize(11)
       .text(`${index + 1}. ${task.title} [${task.status}]`, { continued: true })
       .text(` - Assigned to: ${task.assigned_to || 'N/A'}`);
   });

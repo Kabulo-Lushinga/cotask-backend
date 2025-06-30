@@ -1,4 +1,5 @@
 import db from '../models/index.js';
+import { generateTaskPDF } from '../services/pdfService.js';
 const User = db.Users;
 const Task = db.Tasks;
 const Report = db.Reports;
@@ -107,5 +108,32 @@ export const deleteReport = async (req, res) => {
     res.status(200).json({ message: 'Report deleted successfully' });
   } catch (err) {
     res.status(500).json({ message: err.message });
+  }
+};
+
+export const exportReportsAsPDF = async (req, res) => {
+  try {
+    const reports = await Report.findAll({
+      order: [['createdAt', 'DESC']],
+    });
+
+    const formattedData = reports.map((report, index) => ({
+      index: index + 1,
+      type: report.type,
+      generatedBy: report.generatedBy,
+      createdAt: report.createdAt,
+      ...report.data
+    }));
+
+    const pdfBuffer = await generateTaskPDF(formattedData, 'System Reports');
+
+    res.set({
+      'Content-Type': 'application/pdf',
+      'Content-Disposition': 'attachment; filename=system-reports.pdf',
+    });
+
+    res.send(pdfBuffer);
+  } catch (err) {
+    res.status(500).json({ message: 'Failed to export PDF', error: err.message });
   }
 };

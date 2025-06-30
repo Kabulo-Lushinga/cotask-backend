@@ -9,7 +9,7 @@ import {
   getAllAdminReports,
   getAdminReportById
 } from '../../controllers/reportController.js';
-
+import { generateTaskPDF } from '../../services/pdfService.js';
 const router = express.Router();
 
 // Admin-only report (live generation)
@@ -27,5 +27,7 @@ router.get('/employee/:id', generateEmployeeReport);
 router.get('/employee/history', authorizeRoles('admin'), getAllEmployeeReports);
 
 router.get('/employee/history/:id', authorizeRoles('admin'), getEmployeeReportById);
+
+router.get('/export/pdf', authorizeRoles('admin', 'supervisor'), exportReportsAsPDF);
 
 export default router;
