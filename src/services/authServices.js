@@ -1,5 +1,5 @@
 // src/services/authServices.js
-// import db from '../models/index.js';
+import db from '../models/index.js';
 import bcrypt from 'bcryptjs';
 import { generateToken } from '../utils/jwtUtil.js';
 /**
