@@ -2,24 +2,24 @@ export default (sequelize, DataTypes) => {
   const ChatMessage = sequelize.define(
     'ChatMessage',
     {
-    //   senderId: {
-    //     type: DataTypes.INTEGER,
-    //     allowNull: false,
-    //     references: {
-    //       model: 'Users',
-    //       key: 'id',
-    //     },
-    //     onDelete: 'CASCADE',
-    //   },
-    //   receiverId: {
-    //     type: DataTypes.INTEGER,
-    //     allowNull: false,
-    //     references: {
-    //       model: 'Users',
-    //       key: 'id',
-    //     },
-    //     onDelete: 'CASCADE',
-    //   },
+      senderId: {
+        type: DataTypes.INTEGER,
+        allowNull: false,
+        references: {
+          model: 'Users',
+          key: 'id',
+        },
+        onDelete: 'CASCADE',
+      },
+      receiverId: {
+        type: DataTypes.INTEGER,
+        allowNull: false,
+        references: {
+          model: 'Users',
+          key: 'id',
+        },
+        onDelete: 'CASCADE',
+      },
       content: {
         type: DataTypes.TEXT,
         allowNull: false,
