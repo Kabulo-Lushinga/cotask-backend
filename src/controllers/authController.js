@@ -9,6 +9,15 @@ export const register = async (req, res) => {
   }
 };
 
+export const getMe = async (req, res) => {
+  try {
+    const user = await authService.getUserById(req.user.id);
+    res.json({ success: true, user });
+  } catch (err) {
+    res.status(404).json({ success: false, message: err.message });
+  }
+};
+
 export const login = async (req, res) => {
   try {
     const { token, user } = await authService.login(req.body);
