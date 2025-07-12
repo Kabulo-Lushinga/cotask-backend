@@ -52,6 +52,7 @@ export const getAllFavorites = async (req, res) => {
     res.status(500).json({ message: err.message });
   }
 };
+
 export const removeFavorite = async (req, res) => {
   const { taskId } = req.params;
   const userId = req.user.id;

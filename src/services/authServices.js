@@ -20,7 +20,11 @@ export const register = async ({ email, password, role = 'employee' }) => {
     role,
   });
 
-  return user;
+   // ✅ Generate token after successful registration
+  const token = generateToken({ id: user.id, role: user.role });
+
+   // ✅ Return both user and token to match login()
+  return { user, token };
 };
 
 export const login = async ({ email, password }) => {

@@ -19,6 +19,7 @@ export const getAllNotifications = async (_req, res) => {
     res.status(500).json({ message: err.message });
   }
 };
+
 export const getNotificationById = async (req, res) => {
   try {
     const notification = await Notification.findByPk(req.params.id);

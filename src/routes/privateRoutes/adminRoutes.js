@@ -2,7 +2,7 @@
 import express from 'express';
 import { authenticate } from '../../middleware/authMiddleware.js';
 import { authorizeRoles } from '../../middleware/authorizeMiddleware.js';
-import { createUser, getAllEmployees, getEmployeeById, updateEmployee, deleteEmployee } from '../../controllers/userController.js'; // src/routes/privateRoutes/adminRoutes.js
+import { createUser, getAllEmployees, getAllUsers, getEmployeeById, promoteEmployee, demoteEmployee, updateEmployee, deleteEmployee } from '../../controllers/userController.js'; // src/routes/privateRoutes/adminRoutes.js
 import { assignTask, getAllTasks, updateTask, deleteTask } from '../../controllers/taskController.js'; // src/routes/privateRoutes/adminRoutes.js
 import { generateAdminReport } from '../../controllers/reportController.js'; // src/routes/privateRoutes/adminRoutes.js
 import { getAllComments, deleteComment } from '../../controllers/commentController.js'; // src/routes/privateRoutes/adminRoutes.js
@@ -12,35 +12,41 @@ const router = express.Router();
 router.use(authenticate);
 router.use(authorizeRoles('admin'));
 
+// ✅ Dashboard Welcome
 router.get('/dashboard', (req, res) => {
-  const email = req.user && req.user.email ? req.user.email : 'Unknown';
+  const email = req.user?.email || 'Unknown';
   res.json({ message: `Welcome Admin ${email}` });
 });
 
-/* ========== Employee Management ========== */
+//User & Employee Management
 
-// Create new employee
-router.post('/employees', createUser);
+// Create a new user
+router.post('/users', createUser);
 
-// Get all employees
+router.get('/users', getAllUsers); // Get all users (including admins)
+
+// Get employees & supervisors only (exclude admins)
 router.get('/employees', getAllEmployees);
 
-// Get one employee by ID
+// Get user by ID
 router.get('/employees/:id', getEmployeeById);
 
-// Update employee info
-router.put('/employees/:id', updateEmployee);
+// Promote / Demote
+router.put('/users/:id/promote', promoteEmployee);
+router.put('/users/:id/demote', demoteEmployee);
 
-// Delete an employee
-router.delete('/employees/:id', deleteEmployee);
+// Update user
+router.put('/users/:id', updateEmployee);
+
+// Delete user
+router.delete('/users/:id', deleteEmployee);
 
 /* ========== Task Management ========== */
 
 // Assign a new task
 router.post('/tasks', assignTask);
 
-// Get all tasks
-router.get('/tasks', getAllTasks);
+router.get('/tasks', getAllTasks); // Get all tasks
 
 // Update a task
 router.put('/tasks/:id', updateTask);

@@ -63,6 +63,7 @@ export const generateEmployeeReport = async (req, res) => {
     res.status(500).json({ message: err.message });
   }
 };
+
 export const getAllReports = async (req, res) => {
   try {
     const reports = await Report.findAll({ order: [['createdAt', 'DESC']] });
@@ -71,6 +72,7 @@ export const getAllReports = async (req, res) => {
     res.status(500).json({ message: err.message });
   }
 };
+
 export const getReportsByType = async (req, res) => {
   const { type } = req.params;
 
@@ -89,6 +91,7 @@ export const getReportsByType = async (req, res) => {
     res.status(500).json({ message: err.message });
   }
 };
+
 export const getReportById = async (req, res) => {
   try {
     const report = await Report.findByPk(req.params.id);
@@ -99,6 +102,7 @@ export const getReportById = async (req, res) => {
     res.status(500).json({ message: err.message });
   }
 };
+
 export const deleteReport = async (req, res) => {
   try {
     const report = await Report.findByPk(req.params.id);

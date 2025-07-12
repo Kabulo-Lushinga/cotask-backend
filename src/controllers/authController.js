@@ -2,8 +2,17 @@ import * as authService from '../services/authServices.js';
 
 export const register = async (req, res) => {
   try {
-    const user = await authService.register(req.body);
-    res.status(201).json({ user: { id: user.id, email: user.email, role: user.role } });
+    // Register and login in one step
+    const { user, token } = await authService.register(req.body);
+
+    res.status(201).json({
+      token,
+      user: {
+        id: user.id,
+        email: user.email,
+        role: user.role,
+      },
+    });
   } catch (error) {
     res.status(400).json({ error: error.message });
   }
