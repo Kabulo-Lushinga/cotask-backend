@@ -1,4 +1,5 @@
 // src/controllers/userController.js
+import { Op } from 'sequelize';
 import db from "../models/index.js";
 const User = db.Users;
 
@@ -33,10 +34,12 @@ export const getAllUsers = async (_req, res) => {
 // Get all employees and supervisors (excluding admins)
 export const getAllEmployees = async (_req, res) => {
   try {
-    const employees = await User.findAll({
-      where: {
-        role: [ROLES.EMPLOYEE, ROLES.SUPERVISOR]
-      },
+    const employees = await Users.findAll({
+     where: {
+  role: {
+    [Op.in]: [ROLES.EMPLOYEE, ROLES.SUPERVISOR]
+  }
+},
       attributes: ['id', 'name', 'email', 'role'],
     });
     res.status(200).json(employees);
