@@ -8,20 +8,21 @@ import { generateToken } from '../utils/jwtUtil.js';
  * get the current user profile, and return a logout message.
  */
 
-export const register = async ({ email, password, role = 'employee' }) => {
+export const register = async ({ name, email, password, role = 'employee' }) => {
   const existingUser = await db.User.findOne({ where: { email } });
   if (existingUser) throw new Error('User already exists');
 
   const hashedPassword = await bcrypt.hash(password, 10);
 
   const user = await db.User.create({
+    name,
     email,
     password: hashedPassword,
     role,
   });
 
    // ✅ Generate token after successful registration
-  const token = generateToken({ id: user.id, role: user.role });
+  const token = generateToken({ id: user.id, name: user.name, role: user.role });
 
    // ✅ Return both user and token to match login()
   return { user, token };

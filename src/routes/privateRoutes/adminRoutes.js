@@ -33,6 +33,7 @@ router.get('/employees/:id', getEmployeeById);
 
 // Promote / Demote
 router.put('/users/:id/promote', promoteEmployee);
+
 router.put('/users/:id/demote', demoteEmployee);
 
 // Update user

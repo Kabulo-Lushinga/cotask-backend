@@ -9,6 +9,7 @@ export const register = async (req, res) => {
       token,
       user: {
         id: user.id,
+        name: user.name,
         email: user.email,
         role: user.role,
       },
@@ -30,7 +31,16 @@ export const getMe = async (req, res) => {
 export const login = async (req, res) => {
   try {
     const { token, user } = await authService.login(req.body);
-    res.status(200).json({ token, user: { id: user.id, email: user.email, role: user.role } });
+
+    res.status(200).json({
+      token,
+      user: {
+        id: user.id,
+        name: user.name,          
+        email: user.email,
+        role: user.role
+      }
+    });
   } catch (error) {
     res.status(401).json({ error: error.message });
   }

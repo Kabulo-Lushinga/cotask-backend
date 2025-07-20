@@ -20,6 +20,7 @@ export default (sequelize, DataTypes) => {
         defaultValue: 'employee',
         allowNull: false,
       },
+    
       bio: {
         type: DataTypes.TEXT,
         allowNull: true,
