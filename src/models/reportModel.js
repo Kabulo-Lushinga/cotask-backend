@@ -22,10 +22,25 @@ export default (sequelize, DataTypes) => {
     {
       paranoid: true,
       timestamps: true,
+      tableName: 'Reports',
     }
   );
 
+  Report.associate = (models) => {
+    // The user who generated the report
+    Report.belongsTo(models.User, {
+      foreignKey: 'generatedBy',
+      as: 'generator',
+      onDelete: 'CASCADE',
+    });
+
+    // The employee the report is about (optional)
+    Report.belongsTo(models.User, {
+      foreignKey: 'employeeId',
+      as: 'employee',
+      onDelete: 'SET NULL',
+    });
+  };
+
   return Report;
 };
-// This model defines the Report entity with fields for type, data, who generated it, and optionally which employee it pertains to.
-// It also sets up associations with the User model for both the generator and the employee (if applicable).

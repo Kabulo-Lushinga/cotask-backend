@@ -22,6 +22,7 @@ export const createUser = async (req, res) => {
       name,
       email,
       role,
+      supervisor_id: role === ROLES.EMPLOYEE ? supervisor_id : null,
       password: hashedPassword
     });
 

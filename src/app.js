@@ -5,6 +5,7 @@ import adminRoutes from './routes/privateRoutes/adminRoutes.js';
 import employeeRoutes from './routes/privateRoutes/employeeRoutes.js';
 import supervisorRoutes from './routes/privateRoutes/supervisorRoutes.js';
 import userRoutes from './routes/privateRoutes/userRoutes.js';
+import taskRoutes from './routes/privateRoutes/taskRoutes.js';
 import db from './models/index.js';
 import { syncDatabase } from './config/db.js';
 
@@ -34,6 +35,7 @@ app.use('/api/admin', adminRoutes);
 app.use('/api/employee', employeeRoutes);
 app.use('/api/supervisor', supervisorRoutes);
 app.use('/api/user', userRoutes);
+app.use('/api/tasks', taskRoutes);
 
 // ✅ 5. Health + test endpoints
 app.get('/health', (_, res) => res.json({ status: 'ok' }));

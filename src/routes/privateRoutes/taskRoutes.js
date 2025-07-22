@@ -1,4 +1,3 @@
-// src/routes/privateRoutes/taskRoutes.js
 import express from 'express';
 import {
   assignTask,
@@ -9,28 +8,37 @@ import {
   restoreTask
 } from '../../controllers/taskController.js';
 
-import { protect } from '../middlewares/authMiddleware.js';
-import { auditLogger } from '../middlewares/auditLogger.js';
-import { validateTask } from '../middlewares/authorizeMiddleware.js';
+import { authenticate } from '../../middleware/authMiddleware.js';
+import { auditLogger } from '../../middleware/auditLoggerMiddleware.js';
+import { authorizeRoles } from '../../middleware/authorizeMiddleware.js';
 
 const router = express.Router();
-const { validateTaskCreation, validateTaskUpdate } = validateTask;
 
-// ✅ Protect all routes
-router.use(protect);
+//  Apply authentication
+router.use(authenticate);
 
-// ✅ Log all task actions
+//  Apply audit logging for all routes in this group
 router.use(auditLogger('task_action'));
 
-// ✅ Routes
-router.get('/tasks', getAllTasks);
-router.get('/tasks/:id', getTaskById);
-router.post('/tasks', validateTaskCreation, assignTask);
-router.put('/tasks/:id', validateTaskUpdate, updateTask);
-router.delete('/tasks/:id', deleteTask);
-router.post('/tasks/:id/restore', restoreTask);
+//  GET all tasks
+router.get('/', getAllTasks);
 
-// ✅ 404 fallback for unmatched task routes
+//  GET task by ID
+router.get('/:id', getTaskById);
+
+//  Create new task
+router.post('/', authorizeRoles('admin', 'supervisor'), assignTask);
+
+//  Update task
+router.put('/:id', authorizeRoles('admin', 'supervisor'), updateTask);
+
+//  Soft-delete task
+router.delete('/:id', authorizeRoles('admin', 'supervisor'), deleteTask);
+
+//  Restore soft-deleted task
+router.post('/:id/restore', authorizeRoles('admin'), restoreTask);
+
+//  Catch-all
 router.use((req, res) => {
   res.status(404).json({ message: 'Task route not found' });
 });

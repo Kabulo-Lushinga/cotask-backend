@@ -13,11 +13,15 @@ export const auditLogger = (actionType) => {
       body: req.body,
     };
 
-    fs.appendFileSync(
-      path.join('logs', 'audit.log'),
-      JSON.stringify(log) + '\n',
-      'utf8'
-    );
+    const logsDir = path.join(process.cwd(), 'logs'); // Absolute path to logs/
+    const logPath = path.join(logsDir, 'audit.log');
+
+    // ✅ Create logs/ directory if it doesn't exist
+    if (!fs.existsSync(logsDir)) {
+      fs.mkdirSync(logsDir, { recursive: true });
+    }
+
+    fs.appendFileSync(logPath, JSON.stringify(log) + '\n', 'utf8');
 
     next();
   };
