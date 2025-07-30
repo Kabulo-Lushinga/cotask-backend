@@ -1,9 +1,8 @@
 import { Op } from 'sequelize';
 import db from '../models/index.js';
-// import { getTeamMemberIds } from '../utils/taskHelpers.js';
-
 const Task = db.Task;
 const User = db.User;
+const Notification = db.Notification; // ✅ Add this
 
 // Helper: Get all employee IDs under a supervisor
 const getTeamMemberIds = async (supervisorId) => {
@@ -22,6 +21,7 @@ export const assignTask = async (req, res) => {
       return res.status(404).json({ message: 'Assigned user not found' });
     }
 
+    // Role-based restriction
     if (assigner.role === 'supervisor') {
       if (assignee.supervisor_id !== assigner.id) {
         return res.status(403).json({ message: 'Supervisors can only assign tasks to their team members' });
@@ -30,12 +30,29 @@ export const assignTask = async (req, res) => {
       return res.status(403).json({ message: 'Only admins or supervisors can assign tasks' });
     }
 
+    // Create task
     const task = await Task.create({ title, description, assigned_to, due_date });
+
+// Send notification
+// await Notification.create({
+//   toUserId: assigned_to,
+//   title: 'New Task Assigned',
+//   message: `You have been assigned a new task: "${title}" by ${assigner.name || 'Management'}.`,
+// });
+
+  // Send notification
+  await Notification.create({
+    toUserId: assigned_to,
+    title: 'New Task Assigned',
+    message: 'You have been assigned a new task by CoTask Management.',
+  });
+
     res.status(201).json(task);
   } catch (err) {
     res.status(500).json({ message: err.message });
   }
 };
+
 
 // Get All Tasks (with search, pagination & filtering)
 export const getAllTasks = async (req, res) => {
