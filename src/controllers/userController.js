@@ -15,7 +15,7 @@ export const createUser = async (req, res) => {
   try {
     const { name, email, role } = req.body;
 
-    const defaultPassword = 'password123'; // ⚠️ You may want to generate random ones later
+    const defaultPassword = 'password123'; 
     const hashedPassword = await bcrypt.hash(defaultPassword, 10);
 
     const newUser = await User.create({
@@ -76,7 +76,6 @@ export const updateFullName = async (req, res) => {
     res.status(500).json({ message: 'Failed to update full name', error: err.message });
   }
 };
-
 
 // Get ALL users (admin only)
 export const getAllUsers = async (_req, res) => {

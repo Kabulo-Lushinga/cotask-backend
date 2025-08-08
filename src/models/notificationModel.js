@@ -17,7 +17,7 @@ export default (sequelize, DataTypes) => {
       defaultValue: false,
     }
   });
-
+ 
   return Notification;
 };
 // // This code defines a Notification model for a notification system using Sequelize ORM.

@@ -40,12 +40,30 @@ export const assignTask = async (req, res) => {
 //   message: `You have been assigned a new task: "${title}" by ${assigner.name || 'Management'}.`,
 // });
 
-  // Send notification
-  await Notification.create({
-    toUserId: assigned_to,
-    title: 'New Task Assigned',
-    message: 'You have been assigned a new task by CoTask Management.',
-  });
+ // Create notification in DB
+    // const notification = await Notification.create({
+    //   toUserId: assigned_to,
+    //   title: 'New Task Assigned',
+    //   message: `You have been assigned a new task: "${title}" by ${assigner.name || 'Management'}.`,
+    // });
+    const notification = await Notification.create({
+      toUserId: assigned_to,
+      title: 'New Task Assigned',
+      message: `"${title} : ${description}."`,
+
+    });
+
+      // 🔔 Emit real-time notification
+    if (req.io) {
+      req.io.sendNotificationToUser(assigned_to, {
+        id: notification.id,
+        title: notification.title,
+        message: notification.message,
+        description: task.description,
+        createdAt: notification.createdAt,
+        type: 'task',
+      });
+    }
 
     res.status(201).json(task);
   } catch (err) {

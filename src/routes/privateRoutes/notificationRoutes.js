@@ -18,13 +18,13 @@ const router = express.Router();
 router.use(authenticate);
 router.use(auditLogger('notification_action'));
 
-router.get('/', getMyNotifications);
-router.get('/:id', getNotificationById);
-router.put('/:id/read', markNotificationAsRead);
-router.delete('/:id', deleteNotification);
 router.get('/count/unread', getUnreadCount);
 router.put('/mark-all-read', markAllAsRead);
 router.delete('/clear-all', clearAllNotifications);
+router.get('/', getMyNotifications); // MUST come before `/:id`
+router.get('/:id', getNotificationById);
+router.put('/:id/read', markNotificationAsRead);
+router.delete('/:id', deleteNotification);
 
 router.use((req, res) => {
   res.status(404).json({ message: 'Notification route not found' });
