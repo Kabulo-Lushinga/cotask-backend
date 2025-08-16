@@ -6,6 +6,7 @@ import employeeRoutes from './routes/privateRoutes/employeeRoutes.js';
 import supervisorRoutes from './routes/privateRoutes/supervisorRoutes.js';
 import userRoutes from './routes/privateRoutes/userRoutes.js';
 import taskRoutes from './routes/privateRoutes/taskRoutes.js';
+import chatRoutes from './routes/privateRoutes/chatRoutes.js';
 import notificationRoutes from './routes/privateRoutes/notificationRoutes.js';
 import db from './models/index.js';
 import { syncDatabase } from './config/db.js';
@@ -37,6 +38,7 @@ app.use('/api/employee', employeeRoutes);
 app.use('/api/supervisor', supervisorRoutes);
 app.use('/api/user', userRoutes);
 app.use('/api/tasks', taskRoutes);
+app.use('/api/chat', chatRoutes);
 app.use('/api/notifications', notificationRoutes);
 
 // ✅ 5. Health + test endpoints

@@ -1,157 +1,180 @@
 import db from '../models/index.js';
-const { Users, Conversation, ConversationParticipant, Message } = db;
+const { ChatMessage, ChatGroup, User } = db;
 
-// -----------------------------
-// Conversations
-// -----------------------------
-
-// ✅ Create 1-to-1 or group conversation
+/**
+ * Start a conversation (1-on-1 or group)
+ */
 export const startConversation = async (req, res) => {
-  const { userIds, isGroup, name } = req.body;
-  const creatorId = req.user.id;
-
   try {
-    let conversation;
+    const { name, description, type, receiverId } = req.body;
 
-    if (!isGroup && userIds.length === 1) {
-      const existing = await Conversation.findOne({
-        where: { isGroup: false },
-        include: [
-          {
-            model: ConversationParticipant,
-            where: { userId: [creatorId, userIds[0]] }
-          }
-        ]
-      });
-
-      if (existing) return res.json(existing);
+    // Private chat (1-on-1)
+    if (receiverId) {
+      const receiver = await User.findByPk(receiverId);
+      if (!receiver) {
+        return res.status(404).json({ message: 'Receiver not found' });
+      }
+      return res.status(201).json({ message: 'Private conversation ready', receiver });
     }
 
-    // Create new conversation
-    conversation = await Conversation.create({
-      isGroup,
-      name: isGroup ? name : null
+    // Group chat
+    if (!name) {
+      return res.status(400).json({ message: 'Group name is required' });
+    }
+
+    const group = await ChatGroup.create({
+      name,
+      description: description || null,
+      type: type || 'private',
+      createdBy: req.user.id
     });
 
-    const participants = [...userIds, creatorId].map(userId => ({
-      conversationId: conversation.id,
-      userId
-    }));
-
-    await ConversationParticipant.bulkCreate(participants);
-
-    res.status(201).json(conversation);
+    res.status(201).json({ message: 'Group created', group });
   } catch (err) {
-    res.status(500).json({ message: err.message });
+    console.error('startConversation error:', err);
+    res.status(500).json({ error: err.message });
   }
 };
 
-// ✅ List conversations for the current user
+/**
+ * Get all conversations for current user
+ */
 export const getUserConversations = async (req, res) => {
   try {
-    const userId = req.user.id;
-
-    const conversations = await Conversation.findAll({
-      include: [
-        {
-          model: ConversationParticipant,
-          where: { userId }
-        },
-        {
-          model: Message,
-          limit: 1,
-          order: [['createdAt', 'DESC']],
-          separate: true
-        }
-      ],
-      order: [['updatedAt', 'DESC']]
+    // Groups the user created or is in (for now, only creator)
+    const groups = await ChatGroup.findAll({
+      where: { createdBy: req.user.id }
     });
 
-    res.status(200).json(conversations);
-  } catch (err) {
-    res.status(500).json({ message: err.message });
-  }
-};
-
-// (Optional) Add users to a group
-export const addToGroup = async (req, res) => {
-  const { conversationId, userIds } = req.body;
-  try {
-    const participants = userIds.map(userId => ({
-      conversationId,
-      userId
-    }));
-
-    await ConversationParticipant.bulkCreate(participants);
-    res.status(200).json({ message: 'Users added to group.' });
-  } catch (err) {
-    res.status(500).json({ message: err.message });
-  }
-};
-
-// (Optional) Remove self from group
-export const leaveGroup = async (req, res) => {
-  try {
-    await ConversationParticipant.destroy({
-      where: { conversationId: req.params.id, userId: req.user.id }
+    // Private messages — find distinct receiverIds & senderIds
+    const privateChats = await ChatMessage.findAll({
+      where: {
+        [db.Sequelize.Op.or]: [
+          { senderId: req.user.id },
+          { receiverId: req.user.id }
+        ]
+      },
+      attributes: ['senderId', 'receiverId'],
+      group: ['senderId', 'receiverId']
     });
-    res.status(200).json({ message: 'You left the group.' });
+
+    res.json({ groups, privateChats });
   } catch (err) {
-    res.status(500).json({ message: err.message });
+    console.error('getUserConversations error:', err);
+    res.status(500).json({ error: err.message });
   }
 };
 
-// -----------------------------
-// Messages
-// -----------------------------
-
-// ✅ Send a message
+/**
+ * Send a message (private or group)
+ */
 export const sendMessage = async (req, res) => {
-  const { conversationId, content } = req.body;
-  const senderId = req.user.id;
-
   try {
-    const message = await Message.create({ conversationId, senderId, content });
+    const { receiverId, groupId, content } = req.body;
 
-    req.io.to(`chat:${conversationId}`).emit('new-message', {
-      id: message.id,
-      senderId,
+    if (!content) {
+      return res.status(400).json({ message: 'Message content is required' });
+    }
+
+    if (!receiverId && !groupId) {
+      return res.status(400).json({ message: 'Either receiverId or groupId is required' });
+    }
+
+    // For private messages, ensure receiver exists
+    if (receiverId) {
+      const receiver = await User.findByPk(receiverId);
+      if (!receiver) {
+        return res.status(404).json({ message: 'Receiver not found' });
+      }
+    }
+
+    // For group messages, ensure group exists
+    if (groupId) {
+      const group = await ChatGroup.findByPk(groupId);
+      if (!group) {
+        return res.status(404).json({ message: 'Group not found' });
+      }
+    }
+
+    const message = await ChatMessage.create({
+      senderId: req.user.id,
+      receiverId: receiverId || null,
+      groupId: groupId || null,
       content,
-      conversationId,
-      createdAt: message.createdAt,
+      status: 'sent'
     });
 
-    res.status(201).json(message);
+    res.status(201).json({ message: 'Message sent', data: message });
   } catch (err) {
-    res.status(500).json({ message: err.message });
+    console.error('sendMessage error:', err);
+    res.status(500).json({ error: err.message });
   }
 };
 
-// ✅ Get all messages in a conversation
+/**
+ * Get messages in a conversation or group
+ */
 export const getMessages = async (req, res) => {
   try {
-    const messages = await Message.findAll({
-      where: { conversationId: req.params.id },
-      include: [{ model: Users, attributes: ['id', 'username', 'avatarURL'] }],
-      order: [['createdAt', 'ASC']]
-    });
+    const conversationId = req.params.id;
+    const { type } = req.query; // "private" or "group"
 
-    res.status(200).json(messages);
+    if (type === 'group') {
+      // Messages for group chat
+      const messages = await ChatMessage.findAll({
+        where: { groupId: conversationId },
+        include: [{ model: User, as: 'sender', attributes: ['id', 'name', 'email'] }],
+        order: [['createdAt', 'ASC']]
+      });
+      return res.json(messages);
+    } else {
+      // Messages for private chat
+      const messages = await ChatMessage.findAll({
+        where: {
+          [db.Sequelize.Op.or]: [
+            { senderId: req.user.id, receiverId: conversationId },
+            { senderId: conversationId, receiverId: req.user.id }
+          ]
+        },
+        include: [{ model: User, as: 'sender', attributes: ['id', 'name', 'email'] }],
+        order: [['createdAt', 'ASC']]
+      });
+      return res.json(messages);
+    }
   } catch (err) {
-    res.status(500).json({ message: err.message });
+    console.error('getMessages error:', err);
+    res.status(500).json({ error: err.message });
   }
 };
-// ✅ Delete a message
-export const deleteMessage = async (req, res) => {
+
+/**
+ * Add a user to a group
+ */
+export const addToGroup = async (req, res) => {
   try {
-    const message = await Message.findByPk(req.params.id);
-    if (!message) return res.status(404).json({ message: 'Message not found' });
+    const { groupId, userId } = req.body;
 
-    await message.destroy();
-    req.io.to(`chat:${message.conversationId}`).emit('message-deleted', message.id);
+    const group = await ChatGroup.findByPk(groupId);
+    if (!group) return res.status(404).json({ message: 'Group not found' });
 
-    res.status(200).json({ message: 'Message deleted successfully' });
+    // In a real app, you'd have a GroupMembers table. For now, allow only creator to send group messages.
+    res.json({ message: `User ${userId} added to group ${groupId} (placeholder)` });
   } catch (err) {
-    res.status(500).json({ message: err.message });
+    console.error('addToGroup error:', err);
+    res.status(500).json({ error: err.message });
+  }
+};
+
+/**
+ * Leave group
+ */
+export const leaveGroup = async (req, res) => {
+  try {
+    const groupId = req.params.id;
+    // For now, just a placeholder
+    res.json({ message: `User ${req.user.id} left group ${groupId} (placeholder)` });
+  } catch (err) {
+    console.error('leaveGroup error:', err);
+    res.status(500).json({ error: err.message });
   }
 };

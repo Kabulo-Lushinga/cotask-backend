@@ -1,3 +1,4 @@
+// src/routes/privateRoutes/userRoutes.js
 import express from 'express';
 import { authenticate } from '../../middleware/authMiddleware.js';
 import { authorizeRoles } from '../../middleware/authorizeMiddleware.js';

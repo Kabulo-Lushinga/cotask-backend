@@ -1,3 +1,4 @@
+// src/models/chatMessageModel.js
 export default (sequelize, DataTypes) => {
   const ChatMessage = sequelize.define(
     'ChatMessage',
