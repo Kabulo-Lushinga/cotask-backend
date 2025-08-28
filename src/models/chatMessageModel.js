@@ -1,4 +1,4 @@
-// src/models/chatMessageModel.js
+// models/chatMessageModel.js
 export default (sequelize, DataTypes) => {
   const ChatMessage = sequelize.define(
     'ChatMessage',
@@ -7,16 +7,25 @@ export default (sequelize, DataTypes) => {
         type: DataTypes.INTEGER,
         allowNull: false,
         references: {
-          model: 'Users',
+          model: 'users',
           key: 'id',
         },
         onDelete: 'CASCADE',
       },
       receiverId: {
         type: DataTypes.INTEGER,
-        allowNull: false,
+        allowNull: true, 
         references: {
-          model: 'Users',
+          model: 'users',
+          key: 'id',
+        },
+        onDelete: 'CASCADE',
+      },
+      groupId: {
+        type: DataTypes.INTEGER,
+        allowNull: true, 
+        references: {
+          model: 'chat_groups',
           key: 'id',
         },
         onDelete: 'CASCADE',
@@ -38,11 +47,31 @@ export default (sequelize, DataTypes) => {
       timestamps: true,
       paranoid: false,
       tableName: 'chat_messages',
-  
     }
   );
 
+  // Associations
+  ChatMessage.associate = (models) => {
+    // Sender (user who sent the message)
+    ChatMessage.belongsTo(models.User, {
+      foreignKey: 'senderId',
+      as: 'sender',
+    });
+
+    // Receiver (for private messages)
+    ChatMessage.belongsTo(models.User, {
+      foreignKey: 'receiverId',
+      as: 'receiver',
+    });
+
+    // Group (for group messages)
+    ChatMessage.belongsTo(models.ChatGroup, {
+      foreignKey: 'groupId',
+      as: 'group',
+    });
+  };
+
   return ChatMessage;
 };
-// This model defines a ChatMessage entity with fields for sender ID, receiver ID, message content, status (sent, delivered, read), and an optional read timestamp.
-// It includes timestamps for creation and updates, and does not use soft deletes (paranoid mode
+// This model defines a ChatMessage entity with fields for sender, receiver, group, content, status, and timestamps.
+// It supports both private and group messages through nullable foreign keys.

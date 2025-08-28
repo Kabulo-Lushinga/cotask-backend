@@ -5,7 +5,7 @@ const onlineUsers = new Map();
 export const setupSockets = (server) => {
   const io = new Server(server, {
     cors: {
-      origin: 'http://localhost:5173', // Be specific (not '*') to avoid cross-origin issues
+      origin: 'http://localhost:5173',
       methods: ['GET', 'POST'],
       credentials: true,
     },
@@ -14,29 +14,48 @@ export const setupSockets = (server) => {
   io.on('connection', (socket) => {
     console.log(`🟢 Connected: ${socket.id}`);
 
-    // --- Chat Events ---
-    socket.on('joinChat', (conversationId) => {
-      console.log(`👥 ${socket.id} joined chat:${conversationId}`);
-      socket.join(`chat:${conversationId}`);
+    // --- CHAT EVENTS ---
+   socket.on('joinChat', ({ type, id, otherUserId }) => {
+      if (type === 'group') {
+        socket.join(`chat:${id}`);
+        console.log(`👥 ${socket.id} joined group chat:${id}`);
+      } else {
+        // private chats use a consistent room key for both participants
+        const room = `chat:${[id, otherUserId].sort().join('-')}`;
+        socket.join(room);
+        console.log(`👥 ${socket.id} joined private chat:${room}`);
+      }
     });
 
+
     socket.on('leaveChat', (conversationId) => {
-      console.log(`👤 ${socket.id} left chat:${conversationId}`);
+      console.log(` ${socket.id} left chat:${conversationId}`);
       socket.leave(`chat:${conversationId}`);
     });
 
-    // --- Notification Registration ---
-    socket.on('register', (userId) => {
-      onlineUsers.set(userId, socket.id);
-      console.log(`✅ Registered user ${userId} to socket ${socket.id}`);
-      console.log('🗺️ Online users map:', onlineUsers);
+    // Handle incoming message
+    socket.on('sendMessage', (msg) => {
+      // msg should contain { conversationId, senderId, content, ... }
+      console.log(` Message from ${msg.senderId} in chat:${msg.conversationId}`);
+
+      // Broadcast to everyone in the chat room
+      io.to(`chat:${msg.conversationId}`).emit('newMessage', msg);
     });
 
+    // --- NOTIFICATION REGISTRATION ---
+    socket.on('register', (userId) => {
+      onlineUsers.set(userId, socket.id);
+      console.log(` Registered user ${userId} to socket ${socket.id}`);
+      console.log(' Online users map:', onlineUsers);
+      
+    });
+
+    // --- HANDLE DISCONNECT ---
     socket.on('disconnect', () => {
       console.log(`🔴 Disconnected: ${socket.id}`);
       for (const [userId, socketId] of onlineUsers.entries()) {
         if (socketId === socket.id) {
-          console.log(`❌ Removing user ${userId} from online map`);
+          console.log(` Removing user ${userId} from online map`);
           onlineUsers.delete(userId);
           break;
         }
@@ -44,15 +63,15 @@ export const setupSockets = (server) => {
     });
   });
 
-  // --- Notification Emitter ---
+  // --- NOTIFICATION EMITTER ---
   io.sendNotificationToUser = (userId, payload) => {
     const socketId = onlineUsers.get(userId);
     console.log(`📣 Trying to send to user ${userId}, socket ${socketId}`);
     if (socketId) {
       io.to(socketId).emit('new-notification', payload);
-      console.log(`✅ Sent real-time notification to user ${userId}`);
+      console.log(` Sent real-time notification to user ${userId}`);
     } else {
-      console.warn(`⚠️ User ${userId} is not online. Notification not sent in real-time.`);
+      console.warn(` User ${userId} is not online. Notification not sent in real-time.`);
     }
   };
 

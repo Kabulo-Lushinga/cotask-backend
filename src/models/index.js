@@ -54,15 +54,20 @@ PasswordReset.belongsTo(User, { foreignKey: 'userId' });
 User.hasMany(AuditLog, { foreignKey: 'userId' });
 AuditLog.belongsTo(User, { foreignKey: 'userId' });
 
-// One-to-one and many-to-many Chat relationships
-User.hasMany(ChatMessage, { foreignKey: 'senderId' });
-User.hasMany(ChatMessage, { foreignKey: 'receiverId' });
-ChatMessage.belongsTo(User, { foreignKey: 'senderId' });
-ChatMessage.belongsTo(User, { foreignKey: 'receiverId' });
 
-ChatGroup.hasMany(ChatMessage, { foreignKey: 'groupId' });
-ChatMessage.belongsTo(ChatGroup, { foreignKey: 'groupId' });
+// A user can send many messages
+User.hasMany(ChatMessage, { foreignKey: 'senderId', as: 'sentMessages' });
+// A user can receive many messages
+User.hasMany(ChatMessage, { foreignKey: 'receiverId', as: 'receivedMessages' });
 
+// ChatMessage belongs to sender and receiver
+ChatMessage.belongsTo(User, { foreignKey: 'senderId', as: 'sender' });
+ChatMessage.belongsTo(User, { foreignKey: 'receiverId', as: 'receiver' });
+
+// ChatMessage belongs to a group (nullable for private messages)
+ChatGroup.hasMany(ChatMessage, { foreignKey: 'groupId', as: 'messages' });
+ChatMessage.belongsTo(ChatGroup, { foreignKey: 'groupId', as: 'group' });
+// This allows fetching all messages in a group
 // Export everything
 const db = {
   sequelize,
