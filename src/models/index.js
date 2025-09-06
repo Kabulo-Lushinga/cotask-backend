@@ -11,6 +11,7 @@ import CollectionModel from './collectionModel.js';
 import reportModel from './reportModel.js';
 import PasswordResetTokenModel from './passwordResetTokenModel.js';
 import chatGroupModel from './chatGroupModel.js';
+import chatGroupMemberModel from './chatGroupMemberModel.js';
 import chatMessageModel from './chatMessageModel.js';
 import auditLogModel from './auditLogModel.js';
 
@@ -25,6 +26,7 @@ const Report = reportModel(sequelize, Sequelize.DataTypes);
 const PasswordReset = PasswordResetTokenModel(sequelize, Sequelize.DataTypes);
 const ChatMessage = chatMessageModel(sequelize, Sequelize.DataTypes);
 const ChatGroup = chatGroupModel(sequelize, Sequelize.DataTypes);
+const GroupMember = chatGroupMemberModel(sequelize, Sequelize.DataTypes);
 const AuditLog = auditLogModel(sequelize, Sequelize.DataTypes);
 // User associations
 User.hasMany(Task, { foreignKey: 'assigned_to' });
@@ -54,10 +56,31 @@ PasswordReset.belongsTo(User, { foreignKey: 'userId' });
 User.hasMany(AuditLog, { foreignKey: 'userId' });
 AuditLog.belongsTo(User, { foreignKey: 'userId' });
 
-
 // A user can send many messages
 User.hasMany(ChatMessage, { foreignKey: 'senderId', as: 'sentMessages' });
-// A user can receive many messages
+
+// --- GroupMember (missing piece) ---
+// Many-to-many between Users and ChatGroups
+User.belongsToMany(ChatGroup, {
+  through: GroupMember,
+  foreignKey: 'userId',
+  as: 'chatGroups',
+});
+ChatGroup.belongsToMany(User, {
+  through: GroupMember,
+  foreignKey: 'groupId',
+  as: 'members',
+});
+
+// Direct access to GroupMember rows
+GroupMember.belongsTo(User, { foreignKey: 'userId', as: 'user' });
+GroupMember.belongsTo(ChatGroup, { foreignKey: 'groupId', as: 'group' });
+User.hasMany(GroupMember, { foreignKey: 'userId', as: 'groupMemberships' });
+ChatGroup.hasMany(GroupMember, { foreignKey: 'groupId', as: 'memberships' });
+
+
+// A user can send many private messages
+// User.hasMany(ChatMessage, { foreignKey: 'senderId', as: 'sentMessages' });
 User.hasMany(ChatMessage, { foreignKey: 'receiverId', as: 'receivedMessages' });
 
 // ChatMessage belongs to sender and receiver
@@ -82,6 +105,7 @@ const db = {
   PasswordReset,
   ChatMessage,
   ChatGroup,
+  GroupMember,
   AuditLog, 
 };
 

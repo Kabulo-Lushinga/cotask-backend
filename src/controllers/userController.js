@@ -42,40 +42,51 @@ export const createUser = async (req, res) => {
   }
 };
 
+// src/controllers/userController.js
 export const updateFullName = async (req, res) => {
   try {
-    const userId = req.user.id;
-    const { fullName } = req.body;
+    // make sure we know who is logged in
+    const userId = req.user?.id;
+    if (!userId) return res.status(401).json({ message: 'Not authenticated' });
 
-    if (!fullName) {
-      return res.status(400).json({ message: 'Full name is required' });
+    // accept name OR fullName, trim it
+    const newName =
+      (typeof req.body.name === 'string' ? req.body.name : req.body.fullName) || '';
+    const trimmed = newName.trim();
+    if (!trimmed) {
+      return res.status(400).json({ message: 'Name is required' });
     }
 
-    const user = await User.findByPk(userId);
+    // fetch user
+    const user = await db.User.findByPk(userId);
     if (!user) return res.status(404).json({ message: 'User not found' });
 
-    if (user.fullNameUpdatedAt) {
-      const lastUpdate = new Date(user.fullNameUpdatedAt);
-      const now = new Date();
-      const daysSinceUpdate = Math.floor((now - lastUpdate) / (1000 * 60 * 60 * 24));
+    // update and persist
+    const was = user.name;
+    user.name = trimmed;
+    await user.save({ fields: ['name'] });  // ✅ writes to DB
+    await user.reload();                    // ✅ confirm persisted value
 
-      if (daysSinceUpdate < 14) {
-        return res.status(403).json({
-          message: `You can only update your full name every 14 days. Please wait ${14 - daysSinceUpdate} more day(s).`
-        });
-      }
-    }
-
-    await user.update({
-      fullName,
-      fullNameUpdatedAt: new Date()
+    return res.status(200).json({
+      message: 'Full name updated successfully',
+      user: {
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        role: user.role,
+        updatedAt: user.updatedAt
+      },
+      was,
+      now: user.name
     });
-
-    res.status(200).json({ message: 'Full name updated successfully', fullName });
   } catch (err) {
-    res.status(500).json({ message: 'Failed to update full name', error: err.message });
+    console.error('updateFullName error:', err);
+    return res.status(500).json({ message: 'Failed to update full name', error: err.message });
   }
 };
+
+
+
 
 // Get ALL users (admin only)
 export const getAllUsers = async (_req, res) => {
