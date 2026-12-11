@@ -1,4 +1,4 @@
-CoTask — Collaborative Task Management System
+CoTask Collaborative Task Management System
 
 Welcome to CoTask, a clean, modern, and efficient role-based task management system built for teams that value clarity, collaboration and accountability. Whether you're an admin, supervisor or employee, CoTask ensures that everyone stays on track, empowered and productive.
 
